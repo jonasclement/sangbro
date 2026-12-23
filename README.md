@@ -1,5 +1,10 @@
 # Sangbro
 
+> [!WARNING]
+> **Denne app er 100 % vibe coded.**
+> Al kode, alle tests og denne README er skrevet af AI (Claude) ud fra korte beskeder. Intet menneske har gennemgået koden.
+> Den er kun afprøvet i en emulator, ikke på en rigtig telefon. Brug den på eget ansvar.
+
 Android-app, der åbner links fra Spotify og Apple Music i YouTube Music. Virker med numre, album og kunstnere.
 
 ## Installation
