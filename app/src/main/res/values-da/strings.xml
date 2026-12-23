@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sangbro</string>
+    <string name="share_label">Åbn i YouTube Music</string>
+    <string name="intro">Åbner links fra Spotify og Apple Music i YouTube Music.</string>
+    <string name="status_on">✓ Links fra %1$s åbnes her</string>
+    <string name="status_off">✗ Links fra %1$s er ikke slået til</string>
+    <string name="open_settings">Slå links til</string>
+    <string name="spotify_settings">Slå links fra i Spotify</string>
+    <string name="apple_settings">Slå links fra i Apple Music</string>
+    <string name="setup_help">Vælg “Tilføj link”, og sæt flueben ved alle adresser. Er Spotify eller Apple Music installeret, skal du først slå understøttede links fra dér. Du kan også dele et link til Sangbro fra alle apps.</string>
+    <string name="link_hint">Indsæt et link</string>
+    <string name="try_link">Åbn i YouTube Music</string>
+    <string name="finding">Finder det på YouTube Music…</string>
+    <string name="choose">Hvilken er det?</string>
+    <string name="no_results">Ingen resultater fra YouTube Music</string>
+    <string name="search_ytm">Søg i YouTube Music</string>
+    <string name="unsupported">Kun links til numre, album og kunstnere på Spotify og Apple Music virker.</string>
+    <string name="not_found">Kunne ikke læse, hvad linket peger på.</string>
+    <string name="network_error">Ingen forbindelse. Tjek internettet, og prøv igen.</string>
+    <string name="retry">Prøv igen</string>
+    <string name="open_original">Åbn det oprindelige link i browseren</string>
+    <string name="nothing_can_open">Ingen app kan åbne linket</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A bridge arch and deck, with a note above it. -->
+    <path
+        android:pathData="M28,70 H80 M34,70 A20,16 0 0 1 74,70"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M53,30 L64,33 V38 L56.5,36 V45.5 A5,4.5 0 1 1 53,41.3 Z" />
+</vector>
