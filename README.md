@@ -1,57 +1,57 @@
 # Sangbro
 
 > [!WARNING]
-> **Denne app er 100 % vibe coded.**
-> Al kode, alle tests og denne README er skrevet af AI (Claude) ud fra korte beskeder. Intet menneske har gennemgået koden.
-> Spotify ↔ YouTube Music er afprøvet på en rigtig telefon. Apple Music er kun afprøvet i en emulator. Brug den på eget ansvar.
+> **This app is 100% vibe coded.**
+> All code, all tests and this README were written by AI (Claude) from short prompts. No human has reviewed the code.
+> Spotify ↔ YouTube Music has been tried on a real phone. Apple Music has only been tried in an emulator. Use at your own risk.
 
-Android-app, der åbner musiklinks i den app, du selv bruger. Virker med numre, album og kunstnere fra Spotify, Apple Music og YouTube Music.
+An Android app that opens music links in the app you use yourself. It works with songs, albums and artists from Spotify, Apple Music and YouTube Music.
 
-| Modtager | Sådan åbnes links |
+| Receiver | How links open |
 |---|---|
-| YouTube Music (standard) | Direkte på nummeret |
-| Apple Music | Direkte på nummeret |
-| Spotify | I en søgning i Spotify, eller direkte på nummeret med dine egne API-nøgler |
+| YouTube Music (default) | Directly on the song |
+| Apple Music | Directly on the song |
+| Spotify | In a search in Spotify, or directly on the song with your own API keys |
 
-Er appen i tvivl, viser den op til fem forslag. Links til den valgte modtager selv sendes uændret videre.
+When the app is unsure, it shows up to five suggestions. Links that already belong to the chosen receiver are passed on unchanged.
 
 ## Installation
-1. Hent `sangbro-….apk` fra [seneste release](https://github.com/jonasclement/sangbro/releases/latest) på telefonen, og åbn den. Android beder om lov til at installere fra ukendte kilder.
-2. Åbn Sangbro, og vælg under **Åbn links i**, hvor links skal åbne.
-3. Tryk **Slå links til** → **Tilføj link**, og sæt flueben ved alle adresser.
-4. Er en af de andre musikapps installeret, skal understøttede links først slås fra dér. Sangbro viser en knap til det.
+1. Download `sangbro-….apk` from the [latest release](https://github.com/jonasclement/sangbro/releases/latest) on your phone and open it. Android asks for permission to install from unknown sources.
+2. Open Sangbro and choose where links should open under **Open links in**.
+3. Tap **Turn on links** → **Add link**, and tick every address.
+4. If one of the other music apps is installed, turn off supported links there first. Sangbro shows a button for that.
 
-### Spotify som modtager
-Spotify tillader kun søgning for registrerede apps. Opret en app på [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) (kræver Spotify Premium), og indtast dens Client ID og Client Secret i Sangbro.
-Nøglerne gemmes ukrypteret i appens private lager på telefonen og sendes kun til Spotify.
+You can also share a link to Sangbro from the share menu.
 
-Man kan også dele et link til Sangbro fra delemenuen.
+### Spotify as the receiver
+Spotify only allows searches from registered apps. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) (requires Spotify Premium), and enter its Client ID and Client Secret in Sangbro.
+The keys are stored unencrypted in the app's private storage on the phone and are only sent to Spotify.
 
-## Sådan virker det
-`LinkParser` genkender linket → `SourceLookup` finder titel, kunstner og varighed → den valgte `Receiver` (`YouTubeMusic`, `AppleMusic` eller `Spotify`) søger → `Matcher` vurderer resultaterne.
-Et sikkert match åbnes direkte. Ellers vises en liste.
+## How it works
+`LinkParser` recognises the link → `SourceLookup` finds the title, artist and duration → the chosen `Receiver` (`YouTubeMusic`, `AppleMusic` or `Spotify`) searches → `Matcher` scores the results.
+A confident match opens directly. Otherwise a list is shown.
 
-YouTube Music bruger webafspillerens interne endpoints og kan holde op med at virke. Fejler en søgning, tilbyder appen i stedet en søgning i modtagerens egen app.
+YouTube Music support uses the web player's internal endpoints and may stop working. If a search fails, the app offers a search in the receiver's own app instead.
 
-## Byg
-Kræver Android SDK 36 og en JDK, fx den i Android Studio:
+## Build
+Requires Android SDK 36 and a JDK, such as the one in Android Studio:
 
     export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
     ./gradlew testDebugUnitTest assembleDebug
 
-`LIVE=1 ./gradlew testDebugUnitTest --tests '*LiveTest' -i` prøver mod de rigtige tjenester.
+`LIVE=1 ./gradlew testDebugUnitTest --tests '*LiveTest' -i` runs against the real services.
 
-En debug-udgave er signeret med maskinens egen nøgle. Den skal afinstalleres, før en release kan installeres, og omvendt.
+A debug build is signed with the machine's own key. Uninstall it before installing a release, and vice versa.
 
-## Udgiv en ny version
-Push et tag på formen `v1.2.3`:
+## Publish a new version
+Push a tag like `v1.2.3`:
 
     git tag v1.2.3
     git push origin v1.2.3
 
-GitHub Actions kører testene, bygger og signerer APK'en og lægger den på en release. Det kræver to secrets i repoet:
+GitHub Actions runs the tests, builds and signs the APK, and attaches it to a release. This requires two repository secrets:
 
-- `SIGNING_KEYSTORE_BASE64`: keystore-filen, base64-kodet. Nøglens alias skal være `sangbro`.
-- `SIGNING_PASSWORD`: adgangskoden til keystoren.
+- `SIGNING_KEYSTORE_BASE64`: the keystore file, base64-encoded. The key's alias must be `sangbro`.
+- `SIGNING_PASSWORD`: the keystore password.
 
-Gem en kopi af keystoren og adgangskoden et sikkert sted. Uden dem kan installerede udgaver ikke opdateres.
+Keep a copy of the keystore and its password somewhere safe. Without them, installed copies cannot be updated.
