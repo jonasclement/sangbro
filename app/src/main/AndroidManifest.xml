@@ -33,7 +33,7 @@
             android:taskAffinity=""
             android:theme="@style/BridgeTheme">
 
-            <!-- Paths are limited to what the app can translate, so playlists and podcasts still open normally. -->
+            <!-- Paths are limited to what the app can translate, so most playlists and podcasts still open normally. -->
             <intent-filter android:autoVerify="false">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -72,6 +72,19 @@
                 <data android:pathPattern="/.*/song/.*" />
                 <data android:pathPattern="/.*/album/.*" />
                 <data android:pathPattern="/.*/artist/.*" />
+            </intent-filter>
+
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="music.youtube.com" />
+                <data android:path="/watch" />
+                <data android:path="/playlist" />
+                <data android:pathPrefix="/browse/" />
+                <data android:pathPrefix="/channel/" />
             </intent-filter>
 
             <intent-filter android:label="@string/share_label">

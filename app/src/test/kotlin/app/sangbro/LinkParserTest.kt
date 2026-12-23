@@ -27,6 +27,18 @@ class LinkParserTest {
         assertEquals(apple(Kind.ALBUM, "11", null), LinkParser.parse("https://music.apple.com/album/11"))
     }
 
+    @Test fun youTubeMusicLinks() {
+        fun item(kind: Kind, id: String) = MusicLink.Item(Service.YOUTUBE_MUSIC, kind, id)
+        val channel = "UCwZEU0wAwIyZb4x5G_KJp2w"
+        assertEquals(item(Kind.TRACK, "lYBUbBu4W08"), LinkParser.parse("https://music.youtube.com/watch?v=lYBUbBu4W08&si=x"))
+        assertEquals(item(Kind.TRACK, "lYBUbBu4W08"), LinkParser.parse("https://music.youtube.com/watch?list=RDx&v=lYBUbBu4W08"))
+        assertEquals(item(Kind.ALBUM, "OLAK5uy_abc"), LinkParser.parse("https://music.youtube.com/playlist?list=OLAK5uy_abc"))
+        assertEquals(item(Kind.ALBUM, "MPREb_abc"), LinkParser.parse("https://music.youtube.com/browse/MPREb_abc"))
+        assertEquals(item(Kind.ARTIST, channel), LinkParser.parse("https://music.youtube.com/channel/$channel"))
+        assertNull(LinkParser.parse("https://music.youtube.com/playlist?list=PLabc"))
+        assertEquals(Service.YOUTUBE_MUSIC, LinkParser.serviceOf("https://music.youtube.com/playlist?list=PLabc"))
+    }
+
     @Test fun rejectsEverythingElse() {
         assertNull(LinkParser.parse("https://open.spotify.com/playlist/$id"))
         assertNull(LinkParser.parse("https://open.spotify.com.evil.example/track/$id"))
@@ -37,7 +49,7 @@ class LinkParserTest {
     }
 
     @Test fun findsLinkInSharedText() {
-        assertEquals(spotify(Kind.TRACK), LinkParser.parseText("Hør den her (https://open.spotify.com/track/$id)!"))
-        assertEquals(spotify(Kind.TRACK), LinkParser.parseText("https://example.com og https://open.spotify.com/track/$id"))
+        assertEquals("https://open.spotify.com/track/$id", LinkParser.firstMusicUrl("Hør den her (https://open.spotify.com/track/$id)!"))
+        assertEquals("https://open.spotify.com/track/$id", LinkParser.firstMusicUrl("https://example.com og https://open.spotify.com/track/$id"))
     }
 }

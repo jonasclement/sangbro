@@ -25,7 +25,7 @@ object Matcher {
 
     /** Extra text that services add differently for the same recording. */
     private val noiseWords = Regex(
-        """\b(feat|ft|featuring|with|remaster|remastered|mono|stereo|deluxe|edition|expanded|anniversary|version|edit|single|ep|bonus|explicit)\b""",
+        """\b(feat|ft|featuring|with|video|remaster|remastered|mono|stereo|deluxe|edition|expanded|anniversary|version|edit|single|ep|bonus|explicit|official|audio|lyrics?|visuali[sz]er)\b""",
         RegexOption.IGNORE_CASE,
     )
 

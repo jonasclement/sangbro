@@ -1,24 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sangbro</string>
-    <string name="share_label">Open in YouTube Music</string>
-    <string name="intro">Opens Spotify and Apple Music links in YouTube Music.</string>
+    <string name="share_label">Open in my music app</string>
+    <string name="intro">Opens links from other music services in the app you use.</string>
     <string name="status_on">✓ %1$s links open here</string>
     <string name="status_off">✗ %1$s links are not turned on</string>
     <string name="open_settings">Turn on links</string>
-    <string name="spotify_settings">Turn off links in Spotify</string>
-    <string name="apple_settings">Turn off links in Apple Music</string>
-    <string name="setup_help">Choose “Add link” and tick every address. If Spotify or Apple Music is installed, turn off supported links there first. You can also share a link to Sangbro from any app.</string>
+    <string name="setup_help">Choose “Add link” and tick every address. If one of the other apps is installed, turn off supported links there first. You can also share a link to Sangbro from any app.</string>
     <string name="link_hint">Paste a link</string>
-    <string name="try_link">Open in YouTube Music</string>
-    <string name="finding">Finding it on YouTube Music…</string>
+    <string name="try_link">Open link</string>
+    <string name="finding">Finding it on %1$s…</string>
     <string name="choose">Which one is it?</string>
-    <string name="no_results">No results from YouTube Music</string>
-    <string name="search_ytm">Search in YouTube Music</string>
-    <string name="unsupported">Only links to songs, albums and artists on Spotify and Apple Music work.</string>
+    <string name="no_results">No results from %1$s</string>
+    <string name="unsupported">Only links to songs, albums and artists on Spotify, Apple Music and YouTube Music work.</string>
     <string name="not_found">Could not read what the link points to.</string>
     <string name="network_error">No connection. Check your internet and try again.</string>
     <string name="retry">Try again</string>
-    <string name="open_original">Open the original link in the browser</string>
+    <string name="open_original">Open the original link</string>
     <string name="nothing_can_open">No app can open the link</string>
+    <string name="search_failed">The search on %1$s failed</string>
+    <string name="search_in">Search in %1$s</string>
+    <string name="receiver_heading">Open links in</string>
+    <string name="links_heading">Links from other services</string>
+    <string name="not_installed">%1$s (not installed)</string>
+    <string name="turn_off_in">Turn off links in %1$s</string>
+    <string name="spotify_keys_missing">Without keys, Sangbro opens a search in Spotify, and you pick the song there.</string>
+    <string name="spotify_keys_saved">✓ Keys saved. Links open directly on the right song.</string>
+    <string name="spotify_keys_checking">Checking the keys…</string>
+    <string name="spotify_keys_rejected">Spotify rejected the keys. They have not been saved.</string>
+    <string name="spotify_keys_help">To go straight to the song, create an app at https://developer.spotify.com/dashboard (requires Spotify Premium) and enter its keys. They stay on this phone and are only sent to Spotify.</string>
+    <string name="spotify_id">Client ID</string>
+    <string name="spotify_secret">Client Secret</string>
+    <string name="spotify_save">Save keys</string>
+    <string name="spotify_remove">Remove keys</string>
 </resources>

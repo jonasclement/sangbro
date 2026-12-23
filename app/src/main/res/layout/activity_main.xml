@@ -23,12 +23,85 @@
             android:text="@string/intro" />
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:accessibilityHeading="true"
+            android:text="@string/receiver_heading"
+            android:textAppearance="?android:attr/textAppearanceMedium" />
+
+        <RadioGroup
+            android:id="@+id/receivers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <LinearLayout
+            android:id="@+id/spotify_keys"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/spotify_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:autoLink="web"
+                android:text="@string/spotify_keys_help" />
+
+            <EditText
+                android:id="@+id/spotify_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/spotify_id"
+                android:importantForAutofill="no"
+                android:inputType="textNoSuggestions|textVisiblePassword" />
+
+            <EditText
+                android:id="@+id/spotify_secret"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/spotify_secret"
+                android:importantForAutofill="no"
+                android:inputType="textPassword" />
+
+            <Button
+                android:id="@+id/spotify_save"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spotify_save"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/spotify_remove"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spotify_remove"
+                android:textAllCaps="false" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:accessibilityHeading="true"
+            android:text="@string/links_heading"
+            android:textAppearance="?android:attr/textAppearanceMedium" />
+
+        <TextView
             android:id="@+id/status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:lineSpacingExtra="6dp"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="6dp" />
 
         <Button
             android:id="@+id/open_settings"
@@ -38,19 +111,11 @@
             android:text="@string/open_settings"
             android:textAllCaps="false" />
 
-        <Button
-            android:id="@+id/spotify_settings"
+        <LinearLayout
+            android:id="@+id/other_apps"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/spotify_settings"
-            android:textAllCaps="false" />
-
-        <Button
-            android:id="@+id/apple_settings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/apple_settings"
-            android:textAllCaps="false" />
+            android:orientation="vertical" />
 
         <TextView
             android:layout_width="match_parent"

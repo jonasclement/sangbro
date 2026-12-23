@@ -8,12 +8,21 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 /**
- * Searches YouTube Music through the same endpoint as its web player.
+ * Talks to YouTube Music through the same endpoints as its web player.
  * It is not an official API, so callers need a fallback for when it changes.
  */
-class YouTubeMusic(private val http: Http, private val country: String) {
+class YouTubeMusic(private val http: Http, private val country: String) : Receiver {
+    override val service = Service.YOUTUBE_MUSIC
 
-    fun search(query: String, kind: Kind): List<Candidate> {
+    override fun search(query: String, kind: Kind): List<Candidate> =
+        parse(call("search", "query" to query, "params" to filters.getValue(kind)), kind)
+
+    override fun searchUrl(query: String): String =
+        "https://music.youtube.com/search?q=" + URLEncoder.encode(query, "UTF-8")
+
+    fun track(videoId: String): SourceItem? = parseTrack(call("next", "videoId" to videoId), videoId)
+
+    private fun call(endpoint: String, vararg fields: Pair<String, String>): String {
         val client = JSONObject()
             .put("clientName", "WEB_REMIX")
             // The web player's version is its release date; very old versions get rejected.
@@ -22,15 +31,15 @@ class YouTubeMusic(private val http: Http, private val country: String) {
             .put("gl", country)
         val request = JSONObject()
             .put("context", JSONObject().put("client", client))
-            .put("query", query)
-            .put("params", filters.getValue(kind))
-        val response = http.postJson(
-            "https://music.youtube.com/youtubei/v1/search?prettyPrint=false",
+        for ((name, value) in fields) request.put(name, value)
+        val response = http.post(
+            "https://music.youtube.com/youtubei/v1/$endpoint?prettyPrint=false",
+            "application/json",
             request.toString(),
             mapOf("Origin" to "https://music.youtube.com"),
         )
         if (response.status != 200) error("YouTube Music answered ${response.status}")
-        return parse(response.body, kind)
+        return response.body
     }
 
     companion object {
@@ -43,8 +52,22 @@ class YouTubeMusic(private val http: Http, private val country: String) {
         private val duration = Regex("""(?:(\d+):)?(\d{1,2}):(\d{2})""")
         private val albumPlaylist = Regex("OLAK5uy_[A-Za-z0-9_-]+")
 
-        fun searchUrl(query: String): String =
-            "https://music.youtube.com/search?q=" + URLEncoder.encode(query, "UTF-8")
+        private val videoTitle = Regex("""(.+?)\s+[-–—]\s+(.+)""")
+
+        fun parseTrack(json: String, videoId: String): SourceItem? {
+            val rows = mutableListOf<JSONObject>()
+            collect(JSONObject(json), "playlistPanelVideoRenderer", rows)
+            val row = rows.firstOrNull { it.optString("videoId") == videoId } ?: return null
+            val title = runsText(row.optJSONObject("title")).takeIf { it.isNotEmpty() } ?: return null
+            val details = runsText(row.optJSONObject("longBylineText")).split(" • ")
+            val artist = details.first().takeIf { it.isNotEmpty() }
+            if (details.none { it.endsWith(" views") }) {
+                return SourceItem(Kind.TRACK, title, artist, seconds(runsText(row.optJSONObject("lengthText"))))
+            }
+            // A video: often titled "Artist - Song", uploaded by any channel, and with an intro that skews the length.
+            val split = videoTitle.matchEntire(title) ?: return SourceItem(Kind.TRACK, title, artist)
+            return SourceItem(Kind.TRACK, split.groupValues[2], split.groupValues[1])
+        }
 
         fun parse(json: String, kind: Kind): List<Candidate> {
             val rows = mutableListOf<JSONObject>()
@@ -86,9 +109,12 @@ class YouTubeMusic(private val http: Http, private val country: String) {
         }
 
         private fun columnText(columns: JSONArray, index: Int): String {
-            val runs = columns.optJSONObject(index)
-                ?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")
-                ?.optJSONObject("text")?.optJSONArray("runs") ?: return ""
+            val column = columns.optJSONObject(index)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")
+            return runsText(column?.optJSONObject("text"))
+        }
+
+        private fun runsText(text: JSONObject?): String {
+            val runs = text?.optJSONArray("runs") ?: return ""
             return (0 until runs.length()).joinToString("") { runs.getJSONObject(it).optString("text") }
         }
 
