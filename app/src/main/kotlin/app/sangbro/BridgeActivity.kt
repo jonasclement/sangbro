@@ -8,20 +8,23 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import java.util.Locale
 import kotlin.concurrent.thread
 
-/** Receives a link, translates it and hands over to YouTube Music. */
+/** Receives a link, translates it and hands over to the app the user has chosen. */
 class BridgeActivity : Activity() {
     private lateinit var progress: View
     private lateinit var message: TextView
     private lateinit var detail: TextView
     private lateinit var options: LinearLayout
+    private lateinit var preferences: Preferences
+    private lateinit var target: Service
     private var input = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bridge)
+        preferences = Preferences(this)
+        target = preferences.receiver
         progress = findViewById(R.id.progress)
         message = findViewById(R.id.message)
         detail = findViewById(R.id.detail)
@@ -35,33 +38,34 @@ class BridgeActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
-        // Leaving cancels: YouTube Music must not pop up later on top of something else.
+        // Leaving cancels: the other app must not pop up later on top of something else.
         if (!isChangingConfigurations) finish()
     }
 
     private fun translate() {
-        show(R.string.finding, loading = true)
-        val country = Locale.getDefault().country.takeIf { it.length == 2 } ?: "US"
+        show(getString(R.string.finding, target.displayName), loading = true)
+        val country = deviceCountry()
+        val receiver = preferences.createReceiver(UrlConnectionHttp, country)
         thread {
-            val outcome = Bridge(UrlConnectionHttp, country).translate(input)
+            val outcome = Bridge(UrlConnectionHttp, country, receiver).translate(input)
             runOnUiThread { if (!isFinishing && !isDestroyed) handle(outcome) }
         }
     }
 
     private fun handle(outcome: Outcome) {
         when (outcome) {
-            is Outcome.Match -> open(outcome.url)
+            is Outcome.Open -> open(outcome.url)
             is Outcome.Choose -> choose(outcome)
             Outcome.Unsupported -> {
-                show(R.string.unsupported)
+                show(getString(R.string.unsupported))
                 addOriginalLink()
             }
             Outcome.NotFound -> {
-                show(R.string.not_found)
+                show(getString(R.string.not_found))
                 addOriginalLink()
             }
             Outcome.NetworkError -> {
-                show(R.string.network_error)
+                show(getString(R.string.network_error))
                 addOption(getString(R.string.retry)) { translate() }
                 addOriginalLink()
             }
@@ -69,28 +73,33 @@ class BridgeActivity : Activity() {
     }
 
     private fun choose(outcome: Outcome.Choose) {
-        show(if (outcome.candidates.isEmpty()) R.string.no_results else R.string.choose)
+        val message = when {
+            outcome.candidates.isNotEmpty() -> R.string.choose
+            outcome.searchFailed -> R.string.search_failed
+            else -> R.string.no_results
+        }
+        show(getString(message, target.displayName))
         detail.text = listOfNotNull(outcome.source.title, outcome.source.artist).joinToString(" – ")
         detail.visibility = View.VISIBLE
         for (candidate in outcome.candidates) {
             addOption("${candidate.title}\n${candidate.subtitle}") { open(candidate.url) }
         }
-        addOption(getString(R.string.search_ytm)) { open(YouTubeMusic.searchUrl(outcome.source.query)) }
+        addOption(getString(R.string.search_in, target.displayName)) { open(outcome.searchUrl) }
     }
 
     private fun addOriginalLink() {
-        val url = LinkParser.firstUrl(input) ?: return
-        addOption(getString(R.string.open_original)) { finishIf(Launcher.openInBrowser(this, url)) }
+        val url = (LinkParser.firstMusicUrl(input) ?: LinkParser.firstUrl(input)) ?: return
+        addOption(getString(R.string.open_original)) { finishIf(Launcher.openOriginal(this, url)) }
     }
 
-    private fun open(url: String) = finishIf(Launcher.openYouTubeMusic(this, url))
+    private fun open(url: String) = finishIf(Launcher.openIn(this, target, url))
 
     private fun finishIf(opened: Boolean) {
         if (opened) finish() else Toast.makeText(this, R.string.nothing_can_open, Toast.LENGTH_LONG).show()
     }
 
-    private fun show(text: Int, loading: Boolean = false) {
-        message.setText(text)
+    private fun show(text: String, loading: Boolean = false) {
+        message.text = text
         progress.visibility = if (loading) View.VISIBLE else View.GONE
         detail.visibility = View.GONE
         options.removeAllViews()

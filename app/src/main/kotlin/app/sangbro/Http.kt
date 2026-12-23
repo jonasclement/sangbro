@@ -8,8 +8,8 @@ class HttpResponse(val status: Int, val location: String?, val body: String)
 
 interface Http {
     /** Does not follow redirects; [getFollowing] does. */
-    fun get(url: String): HttpResponse
-    fun postJson(url: String, json: String, headers: Map<String, String> = emptyMap()): HttpResponse
+    fun get(url: String, headers: Map<String, String> = emptyMap()): HttpResponse
+    fun post(url: String, contentType: String, body: String, headers: Map<String, String> = emptyMap()): HttpResponse
 }
 
 /** Returns the body, or null for any answer other than 200. */
@@ -29,10 +29,10 @@ fun Http.getFollowing(url: String, maxRedirects: Int = 5): String? {
 fun resolveRedirect(from: String, location: String): String = URL(URL(from), location).toString()
 
 object UrlConnectionHttp : Http {
-    override fun get(url: String) = request(url)
+    override fun get(url: String, headers: Map<String, String>) = request(url, headers = headers)
 
-    override fun postJson(url: String, json: String, headers: Map<String, String>) =
-        request(url, json, headers + ("Content-Type" to "application/json"))
+    override fun post(url: String, contentType: String, body: String, headers: Map<String, String>) =
+        request(url, body, headers + ("Content-Type" to contentType))
 
     private fun request(url: String, body: String? = null, headers: Map<String, String> = emptyMap()): HttpResponse {
         if (!url.startsWith("https://")) throw IOException("Refusing non-HTTPS URL")

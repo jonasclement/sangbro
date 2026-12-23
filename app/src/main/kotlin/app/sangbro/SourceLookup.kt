@@ -2,12 +2,13 @@ package app.sangbro
 
 import org.json.JSONObject
 
-/** Finds title, artist and duration for a Spotify or Apple Music link. */
-class SourceLookup(private val http: Http) {
+/** Finds title, artist and duration for a link. */
+class SourceLookup(private val http: Http, private val youTubeMusic: YouTubeMusic) {
 
     fun lookup(item: MusicLink.Item): SourceItem? = when (item.service) {
         Service.SPOTIFY -> spotify(item)
         Service.APPLE_MUSIC -> appleApi(item) ?: applePage(item)
+        Service.YOUTUBE_MUSIC -> if (item.kind == Kind.TRACK) youTubeMusic.track(item.id) else youTubePage(item)
     }
 
     /** Follows a short link until it reaches something [LinkParser] knows. */
@@ -73,6 +74,19 @@ class SourceLookup(private val http: Http) {
         val artist = meta["og:title"]?.takeIf { it.startsWith(title) }?.removePrefix(title)
             ?.let(appleByArtist::matchEntire)?.groupValues?.get(1)
         return SourceItem(item.kind, title, artist)
+    }
+
+    private fun youTubePage(item: MusicLink.Item): SourceItem? {
+        val path = when {
+            item.kind == Kind.ARTIST -> "channel/${item.id}"
+            item.id.startsWith("MPREb_") -> "browse/${item.id}"
+            else -> "playlist?list=${item.id}"
+        }
+        val meta = HtmlMeta.parse(http.getFollowing("https://music.youtube.com/$path") ?: return null)
+        val title = meta["og:title"]?.takeIf { it.isNotEmpty() } ?: return null
+        // "Album • Artist" for albums, EPs and singles.
+        val artist = meta["og:description"]?.split(" • ")?.getOrNull(1)
+        return SourceItem(item.kind, title, artist.takeIf { item.kind == Kind.ALBUM })
     }
 
     private fun JSONObject.text(key: String): String? = optString(key).takeIf { it.isNotEmpty() }
