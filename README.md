@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Denne app er 100 % vibe coded.**
 > Al kode, alle tests og denne README er skrevet af AI (Claude) ud fra korte beskeder. Intet menneske har gennemgået koden.
-> Den er kun afprøvet i en emulator, ikke på en rigtig telefon. Brug den på eget ansvar.
+> Spotify ↔ YouTube Music er afprøvet på en rigtig telefon. Apple Music er kun afprøvet i en emulator. Brug den på eget ansvar.
 
 Android-app, der åbner musiklinks i den app, du selv bruger. Virker med numre, album og kunstnere fra Spotify, Apple Music og YouTube Music.
 
