@@ -16,7 +16,7 @@ Android-app, der åbner musiklinks i den app, du selv bruger. Virker med numre, 
 Er appen i tvivl, viser den op til fem forslag. Links til den valgte modtager selv sendes uændret videre.
 
 ## Installation
-1. Byg APK'en (se nedenfor), læg `app/build/outputs/apk/debug/app-debug.apk` på telefonen, og åbn den. Android beder om lov til at installere fra ukendte kilder.
+1. Hent `sangbro-….apk` fra [seneste release](https://github.com/jonasclement/sangbro/releases/latest) på telefonen, og åbn den. Android beder om lov til at installere fra ukendte kilder.
 2. Åbn Sangbro, og vælg under **Åbn links i**, hvor links skal åbne.
 3. Tryk **Slå links til** → **Tilføj link**, og sæt flueben ved alle adresser.
 4. Er en af de andre musikapps installeret, skal understøttede links først slås fra dér. Sangbro viser en knap til det.
@@ -41,4 +41,17 @@ Kræver Android SDK 36 og en JDK, fx den i Android Studio:
 
 `LIVE=1 ./gradlew testDebugUnitTest --tests '*LiveTest' -i` prøver mod de rigtige tjenester.
 
-APK'en er signeret med maskinens debug-nøgle. Opdateringer skal bygges med samme nøgle.
+En debug-udgave er signeret med maskinens egen nøgle. Den skal afinstalleres, før en release kan installeres, og omvendt.
+
+## Udgiv en ny version
+Push et tag på formen `v1.2.3`:
+
+    git tag v1.2.3
+    git push origin v1.2.3
+
+GitHub Actions kører testene, bygger og signerer APK'en og lægger den på en release. Det kræver to secrets i repoet:
+
+- `SIGNING_KEYSTORE_BASE64`: keystore-filen, base64-kodet. Nøglens alias skal være `sangbro`.
+- `SIGNING_PASSWORD`: adgangskoden til keystoren.
+
+Gem en kopi af keystoren og adgangskoden et sikkert sted. Uden dem kan installerede udgaver ikke opdateres.
