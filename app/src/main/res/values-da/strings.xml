@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sangbro</string>
-    <string name="share_label">Åbn i min musikapp</string>
+    <string name="share_label">Åbn eller omdan link</string>
     <string name="intro">Åbner links fra andre musiktjenester i den app, du bruger.</string>
     <string name="status_on">✓ Links fra %1$s åbnes her</string>
     <string name="status_off">✗ Links fra %1$s er ikke slået til</string>
@@ -33,4 +33,7 @@
     <string name="spotify_secret">Client Secret</string>
     <string name="spotify_save">Gem nøgler</string>
     <string name="spotify_remove">Fjern nøgler</string>
+    <string name="share_with">Hvilken tjeneste skal linket virke i?</string>
+    <string name="share_as_search">%1$s (som søgelink)</string>
+    <string name="share_search">Del et søgelink til %1$s</string>
 </resources>

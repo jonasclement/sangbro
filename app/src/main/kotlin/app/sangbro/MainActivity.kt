@@ -39,8 +39,8 @@ class MainActivity : Activity() {
             if (text.isNotEmpty()) {
                 startActivity(
                     Intent(this, BridgeActivity::class.java)
-                        .setAction(Intent.ACTION_SEND)
-                        .putExtra(Intent.EXTRA_TEXT, text),
+                        .setAction(Intent.ACTION_VIEW)
+                        .setData(Uri.parse(text)),
                 )
             }
         }

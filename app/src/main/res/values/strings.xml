@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sangbro</string>
-    <string name="share_label">Open in my music app</string>
+    <string name="share_label">Open or convert link</string>
     <string name="intro">Opens links from other music services in the app you use.</string>
     <string name="status_on">✓ %1$s links open here</string>
     <string name="status_off">✗ %1$s links are not turned on</string>
@@ -33,4 +33,7 @@
     <string name="spotify_secret">Client Secret</string>
     <string name="spotify_save">Save keys</string>
     <string name="spotify_remove">Remove keys</string>
+    <string name="share_with">Which service should the link work in?</string>
+    <string name="share_as_search">%1$s (as a search link)</string>
+    <string name="share_search">Share a search link for %1$s</string>
 </resources>

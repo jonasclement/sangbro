@@ -19,7 +19,7 @@ class Preferences(context: Context) {
             .putString(SPOTIFY_SECRET, value?.clientSecret)
             .apply()
 
-    fun createReceiver(http: Http, country: String): Receiver = when (receiver) {
+    fun createReceiver(service: Service, http: Http, country: String): Receiver = when (service) {
         Service.YOUTUBE_MUSIC -> YouTubeMusic(http, country)
         Service.SPOTIFY -> Spotify(http, country, spotifyKeys)
         Service.APPLE_MUSIC -> AppleMusic(http, country)

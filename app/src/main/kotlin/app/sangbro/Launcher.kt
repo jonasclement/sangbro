@@ -1,6 +1,7 @@
 package app.sangbro
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -13,6 +14,13 @@ object Launcher {
     /** Opens a link where it would have gone without this app. */
     fun openOriginal(context: Context, url: String): Boolean =
         LinkParser.serviceOf(url)?.let { openIn(context, it, url) } ?: openInBrowser(context, url)
+
+    /** Opens the share sheet, without this app in it. */
+    fun share(context: Context, url: String): Boolean {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+        val self = arrayOf(ComponentName(context, BridgeActivity::class.java))
+        return start(context, Intent.createChooser(send, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, self))
+    }
 
     /** Targets the browser directly; a plain VIEW intent could come straight back to this app. */
     private fun openInBrowser(context: Context, url: String): Boolean = start(
