@@ -23,8 +23,13 @@ When the app is unsure, it shows up to five suggestions. Links that already belo
 
 You can also share a link to Sangbro from the share menu.
 
-### Spotify as the receiver
-Spotify only allows searches from registered apps. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) (requires Spotify Premium), and enter its Client ID and Client Secret in Sangbro.
+## Share with someone who uses another service
+Share a song, album or artist from your own receiver app to Sangbro, and choose the service your friend uses. Sangbro finds it there and opens the share menu with the new link.
+
+Without your own API keys, Spotify links are shared as a search. See below.
+
+## Spotify API keys
+Links to Spotify only go directly to the song with your own keys, because Spotify only allows searches from registered apps. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) (requires Spotify Premium), and enter its Client ID and Client Secret in Sangbro.
 The keys are stored unencrypted in the app's private storage on the phone and are only sent to Spotify.
 
 ## How it works

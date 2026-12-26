@@ -10,7 +10,10 @@ import android.widget.TextView
 import android.widget.Toast
 import kotlin.concurrent.thread
 
-/** Receives a link, translates it and hands over to the app the user has chosen. */
+/**
+ * Receives a link and translates it. Normally the result opens in the app the user has chosen.
+ * A link shared from that app itself is instead converted for someone who uses another service.
+ */
 class BridgeActivity : Activity() {
     private lateinit var progress: View
     private lateinit var message: TextView
@@ -19,6 +22,9 @@ class BridgeActivity : Activity() {
     private lateinit var preferences: Preferences
     private lateinit var target: Service
     private var input = ""
+
+    /** The result is passed on to someone else instead of being opened here. */
+    private var sharing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,7 +39,14 @@ class BridgeActivity : Activity() {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
             else -> intent.dataString
         }.orEmpty()
-        translate()
+
+        val url = LinkParser.firstMusicUrl(input)
+        sharing = intent.action == Intent.ACTION_SEND && url != null && LinkParser.serviceOf(url) == target
+        when {
+            !sharing -> translate()
+            url != null && LinkParser.parse(url) != null -> chooseService()
+            else -> handle(Outcome.Unsupported)
+        }
     }
 
     override fun onStop() {
@@ -42,10 +55,22 @@ class BridgeActivity : Activity() {
         if (!isChangingConfigurations) finish()
     }
 
+    private fun chooseService() {
+        show(getString(R.string.share_with))
+        for (service in Service.entries - target) {
+            val needsKeys = service == Service.SPOTIFY && preferences.spotifyKeys == null
+            val label = if (needsKeys) getString(R.string.share_as_search, service.displayName) else service.displayName
+            addOption(label) {
+                target = service
+                translate()
+            }
+        }
+    }
+
     private fun translate() {
         show(getString(R.string.finding, target.displayName), loading = true)
         val country = deviceCountry()
-        val receiver = preferences.createReceiver(UrlConnectionHttp, country)
+        val receiver = preferences.createReceiver(target, UrlConnectionHttp, country)
         thread {
             val outcome = Bridge(UrlConnectionHttp, country, receiver).translate(input)
             runOnUiThread { if (!isFinishing && !isDestroyed) handle(outcome) }
@@ -54,7 +79,7 @@ class BridgeActivity : Activity() {
 
     private fun handle(outcome: Outcome) {
         when (outcome) {
-            is Outcome.Open -> open(outcome.url)
+            is Outcome.Open -> deliver(outcome.url)
             is Outcome.Choose -> choose(outcome)
             Outcome.Unsupported -> {
                 show(getString(R.string.unsupported))
@@ -82,9 +107,10 @@ class BridgeActivity : Activity() {
         detail.text = listOfNotNull(outcome.source.title, outcome.source.artist).joinToString(" – ")
         detail.visibility = View.VISIBLE
         for (candidate in outcome.candidates) {
-            addOption("${candidate.title}\n${candidate.subtitle}") { open(candidate.url) }
+            addOption("${candidate.title}\n${candidate.subtitle}") { deliver(candidate.url) }
         }
-        addOption(getString(R.string.search_in, target.displayName)) { open(outcome.searchUrl) }
+        val search = if (sharing) R.string.share_search else R.string.search_in
+        addOption(getString(search, target.displayName)) { deliver(outcome.searchUrl) }
     }
 
     private fun addOriginalLink() {
@@ -92,7 +118,8 @@ class BridgeActivity : Activity() {
         addOption(getString(R.string.open_original)) { finishIf(Launcher.openOriginal(this, url)) }
     }
 
-    private fun open(url: String) = finishIf(Launcher.openIn(this, target, url))
+    private fun deliver(url: String) =
+        finishIf(if (sharing) Launcher.share(this, url) else Launcher.openIn(this, target, url))
 
     private fun finishIf(opened: Boolean) {
         if (opened) finish() else Toast.makeText(this, R.string.nothing_can_open, Toast.LENGTH_LONG).show()

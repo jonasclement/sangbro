@@ -24,12 +24,12 @@ class ReceiverTest {
             when {
                 "youtubei/v1/next" in url -> song
                 url.startsWith("https://itunes.apple.com/search?term=Band+Song&entity=song") && url.endsWith("country=dk") -> ok(
-                    """{"results":[{"trackName":"Song","artistName":"Band","trackTimeMillis":214100,"trackViewUrl":"https://music.apple.com/x"}]}""",
+                    """{"results":[{"trackName":"Song","artistName":"Band","trackTimeMillis":214100,"trackViewUrl":"https://music.apple.com/x?i=1&uo=4"}]}""",
                 )
                 else -> error(url)
             }
         }
-        assertEquals(Outcome.Open("https://music.apple.com/x"), Bridge(http, "DK", AppleMusic(http, "DK")).translate(ytmLink))
+        assertEquals(Outcome.Open("https://music.apple.com/x?i=1"), Bridge(http, "DK", AppleMusic(http, "DK")).translate(ytmLink))
     }
 
     private fun spotifyHttp(searchStatus: Int = 200) = FakeHttp { url, headers, body ->

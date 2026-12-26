@@ -27,6 +27,8 @@ class AppleMusic(private val http: Http, country: String) : Receiver {
     private fun encode(text: String) = URLEncoder.encode(text, "UTF-8")
 
     companion object {
+        private val originParameter = Regex("[?&]uo=\\d+$")
+
         fun parse(json: String, kind: Kind): List<Candidate> {
             val results = JSONObject(json).getJSONArray("results")
             return (0 until results.length()).mapNotNull { candidate(results.getJSONObject(it), kind) }
@@ -34,6 +36,8 @@ class AppleMusic(private val http: Http, country: String) : Receiver {
 
         private fun candidate(row: JSONObject, kind: Kind): Candidate? {
             fun text(key: String) = row.optString(key).takeIf { it.isNotEmpty() }
+            // "uo" only tells Apple that the link came from this API.
+            fun link(key: String) = text(key)?.replace(originParameter, "")
             val artist = text("artistName")
             return when (kind) {
                 Kind.TRACK -> {
@@ -41,17 +45,17 @@ class AppleMusic(private val http: Http, country: String) : Receiver {
                     Candidate(
                         text("trackName") ?: return null, artist,
                         subtitleOf(artist, text("collectionName"), seconds?.let(::formatDuration)),
-                        text("trackViewUrl") ?: return null, seconds,
+                        link("trackViewUrl") ?: return null, seconds,
                     )
                 }
                 Kind.ALBUM -> Candidate(
                     text("collectionName") ?: return null, artist,
                     subtitleOf(artist, text("releaseDate")?.take(4)),
-                    text("collectionViewUrl") ?: return null,
+                    link("collectionViewUrl") ?: return null,
                 )
                 Kind.ARTIST -> Candidate(
                     artist ?: return null, null, text("primaryGenreName").orEmpty(),
-                    text("artistLinkUrl") ?: return null,
+                    link("artistLinkUrl") ?: return null,
                 )
             }
         }
